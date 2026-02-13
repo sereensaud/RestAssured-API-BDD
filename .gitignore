@@ -36,3 +36,14 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Logs / Reports ###
+logs/
+*.log
+
+### Allure ###
+allure-results/
+allure-report/
+
+### Cucumber publish artifacts (optional) ###
+cucumber-reports/

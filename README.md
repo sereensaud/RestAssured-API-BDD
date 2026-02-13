@@ -1,103 +1,165 @@
-Selenium-Cucumber Automation Framework
-This project is a robust, modular, and scalable test automation framework built using Java, Selenium WebDriver, and Cucumber for Behavior-Driven Development (BDD). It follows best practices like the Page Object Model (POM), dynamic configuration handling, and powerful logging/reporting utilities.
+BDD-Selenium + RestAssured Automation Framework
+(API + UI Automation using Cucumber)
 
-Tools & Technologies
-Java
+PROJECT OVERVIEW
 
-Selenium WebDriver
+This project is a BDD-based automation framework built using:
+
+Java 17
+
+Maven
 
 Cucumber (BDD)
 
-Log4j 1.2.17 for logging
+Selenium WebDriver (UI)
 
-ExtentReports for rich test reporting
+RestAssured (API)
 
-Maven for build and dependency management
+JUnit 4
 
-JUnit for test execution
+Log4j (Logging)
 
-WebDriverManager (optional)
+Allure (Reporting)
 
-Features Implemented
-1.  Page Object Model (POM)
-POM is used to keep test logic separate from UI structure.
+It contains both UI and API automation in a single structured framework.
 
-DOM elements are not hardcoded in step definitions. Instead, they're retrieved dynamically using locators from DOMElements.json.
+The API part covers the following scenarios:
 
-Actions are abstracted in reusable page/action classes.
+Case1
+Send POST request to Login endpoint with invalid credentials and validate error message.
 
-This allows easy updates if UI elements change, without touching step logic.
+Case2
+Send POST request to Create Agency endpoint without token and validate authentication error.
 
-2.  Step Definitions (Updated)
-Login and Signup steps are now merged into a single CommonSteps class.
+Case3
+Login → Extract token → Create agency with Bearer token → Extract id → Get by id → Validate response matches create payload.
 
-This is because many actions like browser launch, navigation, and element interaction were redundantly repeated across these flows.
+PROJECT STRUCTURE
 
-Merging enhances reusability and maintainability while reducing duplicate code.
+src
+└─ test
+├─ java
+│ ├─ org.example.stepdefinitions → Cucumber step definitions
+│ ├─ org.example.api → API utilities (spec, endpoints, assertions, context, utils)
+│ ├─ org.example.hooks → Hooks for @ui and @api
+│ └─ org.example.runner → Cucumber runner classes
+└─ resources
+├─ features
+│ ├─ ui → UI feature files
+│ └─ api → API feature files
+├─ config.properties → Framework configuration
+└─ log4j.properties → Logging configuration
 
-Example: Steps like "User clicks on X" or "User enters Y in Z" are generic, and used by both login and signup. These are now handled once in CommonSteps.
+CONFIGURATION
 
-3.  Common Actions
-All generic WebDriver interactions are abstracted inside CommonActions.java. This includes:
+Important file:
 
-click, type, waitForElement, scrollToElement, etc.
+src/test/resources/config.properties
 
-Advanced interactions like:
+Example:
 
-Switching into iframes
+browser=chrome
+baseUrl=https://www.automationexercise.com/
 
-Handling JavaScript-based shadow DOMs
+implicitWait=10
 
-Alert and popup handling
+api.baseUrl=https://automation-backend-ec08fe65847a.herokuapp.com
 
-Includes centralized exception handling and wait strategies.
+api.testName=Sereen
+api.testEmail=sereen@example.com
 
-4.  Locator Strategy
-All locators are stored in a centralized JSON file: DOMElements.json.
+IMPORTANT FOR CASE 3
 
-This JSON structure maps element names to locator types and values.
+For Case3 (Create Agency with token), the framework uses placeholders:
 
-LocatorHelper.java reads the JSON and returns Selenium By objects at runtime.
+YOUR_NAME
+YOUR_EMAIL
 
-No locator duplication across codebase; change it once and it reflects everywhere.
+These are dynamically replaced using values from config.properties:
 
-5.  Hooks
-Hooks.java manages @Before and @After methods for setup and teardown.
+api.testName
+api.testEmail
 
-Ensures browser is launched/closed for each scenario.
+If you want to run the test with your own details, update:
 
-Captures screenshots on failure and attaches them to ExtentReports.
+api.testName=Your Full Name
+api.testEmail=your_email@example.com
 
-6.  Reporting
-Integrated ExtentReports for detailed HTML reports.
+Make sure api.baseUrl contains the protocol:
 
-Reports include step-level logs, screenshots, and exception messages.
+Correct:
+api.baseUrl=https://automation-backend-ec08fe65847a.herokuapp.com
 
-7.  Retry Mechanism
-Failing tests are auto-retired with a configurable retry logic.
+HOW TO RUN THE PROJECT
 
-Helps reduce false negatives due to flakiness.
+Option 1: Run from IntelliJ
 
-8.  Environment-Based Execution
-Use Maven profiles (-Pdev, -Pqa, -Pstaging) to run tests in different environments.
+Open project in IntelliJ.
 
-config.properties is dynamically loaded based on the selected profile.
+Allow Maven dependencies to download.
 
-9.  Logging (Log4j 1.2.17)
-Logs at all significant actions (browser start, element actions, failures).
+Navigate to feature file:
+src/test/resources/features/api
+or
+src/test/resources/features/ui
 
-Logs are stored in test.log.
+Right-click → Run.
 
-How to Run Tests
-# Run tests with Maven and specify the environment
-mvn clean verify -Pqa
+You can also run the Cucumber runner class directly.
 
-**Notes:**
- 
-New step definitions should be added to CommonSteps.java if reusable, or create a separate class only if they are specific and not overlapping.
+Option 2: Run using Maven (Command Line)
 
-Keep DOMElements.json updated if any UI locator changes.
+Run all tests:
 
-Use LocatorHelper to access locators inside actions or steps.
+mvn clean test
 
-Maintain consistency in naming conventions across locators and feature steps.
+Run only API tests:
+
+mvn clean test -Dcucumber.filter.tags="@api"
+
+Run only UI tests:
+
+mvn clean test -Dcucumber.filter.tags="@ui"
+
+LOGS & REPORTS
+
+Logs:
+logs/test.log
+
+Screenshots (UI failures only):
+logs/screenshot/
+
+Allure Report:
+
+Generate report:
+mvn allure:report
+
+Serve report:
+mvn allure:serve
+
+ASSIGNMENT COVERAGE
+
+Case1
+POST /auth/login with invalid credentials
+Validate response message: "Invalid credentials"
+
+Case2
+POST /agencies/add without token
+Validate response message: "Please authenticate"
+
+Case3
+POST /auth/login with valid credentials
+Extract access token
+POST /agencies/add with Bearer token
+Extract agency id
+GET /agencies/{id}
+Validate returned fields match created payload
+
+AUTHOR
+
+Sereen
+QA Engineer
+https://github.com/sereensaud
+https://www.linkedin.com/in/sereen-saud/
+
+THANK YOU!
